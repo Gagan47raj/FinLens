@@ -14,6 +14,18 @@ All records are marked with `source="sample"` and are NOT connected to any
 real market data source. This adapter is used to validate the ingestion
 pipeline before real sources are integrated.
 
+## Document Sources (Phase 5)
+
+Documents can be uploaded directly through the API
+(`POST /api/v1/documents/upload`). Supported file types: PDF, TXT, MD, HTML.
+Uploaded documents are processed through the secure document pipeline
+(extraction, cleaning, chunking, prompt injection protection) and stored in
+MongoDB with ChromaDB-ready metadata for vector retrieval.
+
+No documents are automatically scraped from external sources. All document
+ingestion is user-initiated, ensuring compliance with source terms of service
+and licensing (see Master Prompt §3/C).
+
 ## Planned Sources (Phase 3+)
 
 Possible sources for financial data ingestion:

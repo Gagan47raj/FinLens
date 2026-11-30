@@ -33,5 +33,8 @@ build/
 # Logs
 *.log
 
+# Document uploads (test artifacts)
+backend/storage/documents/
+
 # OS
 Thumbs.db

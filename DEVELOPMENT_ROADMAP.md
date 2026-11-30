@@ -30,7 +30,7 @@ The project is implemented in 12 phases. Phases must not be skipped.
 - Bank-specific metrics (NIM, GNPA, NNPA, CASA, CAR, PCR)
 - Tests
 
-## Phase 5 — Document Intelligence
+## Phase 5 — Document Intelligence (COMPLETE)
 
 - Document upload, PDF extraction, OCR, metadata, chunking
 - Embeddings, ChromaDB, hybrid retrieval, reranking, citations

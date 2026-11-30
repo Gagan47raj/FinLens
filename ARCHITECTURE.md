@@ -108,6 +108,40 @@ rate limits, and licensing before integration (see DATA_SOURCES.md).
 Every ingested record carries source attribution: source name, source record
 identifier, and retrieval timestamp.
 
+## Document Intelligence & RAG (Phase 5)
+
+Documents (annual reports, quarterly results, investor presentations,
+earnings transcripts, announcements, disclosures) are processed through a
+secure pipeline:
+
+1. **Document acquisition** — File upload with type validation (.pdf, .txt, .md, .html)
+2. **PDF extraction** — pdfplumber or PyPDF2 with fallback text decoding
+3. **OCR fallback** — Binary decode when PDF libraries unavailable
+4. **Prompt injection protection** — Detection and sanitization of
+   instructions embedded in documents (never allows retrieved content to
+   override system instructions or authorize tools)
+5. **Document cleaning** — Whitespace normalization, control char removal
+6. **Chunking** — Overlapping segments with page/section tracking
+7. **Storage** — MongoDB `documents` and `document_chunks` collections
+
+**RAG (Retrieval-Augmented Generation):**
+
+- **ChromaDB client** — Modular abstraction (`app/ai/rag/chroma.py`) so another
+  vector database can be integrated without rewriting core logic
+- **Hybrid retrieval** — Vector search (ChromaDB embeddings) + BM25/keyword
+  search (MongoDB `$regex`) + metadata filtering (company, ticker, doc type,
+  fiscal year, quarter) + result fusion
+- **Deterministic reranking** — Heuristic scoring based on query term
+  frequency, exact phrase matches, term coverage, document type, and base
+  retrieval score (no LLM involvement)
+- **Citation generation & validation** — Citations reference actual document
+  chunks with page/section info; every citation is validated against the
+  database before being returned (fail-safe: invalid citations excluded)
+
+Documents are treated as untrusted content. Prompt injection patterns are
+detected and redacted; retrieved documents cannot override system
+instructions or authorize tools.
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.

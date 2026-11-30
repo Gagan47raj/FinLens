@@ -129,6 +129,126 @@ Get a single ingestion job by ID.
 **Response (200):** Job details.
 **Response (404):** Not found.
 
+## Documents
+
+### POST /api/v1/documents/upload
+Upload and process a financial document (PDF, TXT, MD, HTML).
+
+**Form fields:**
+- `file` (file): Document file
+- `company_id` (string): Internal company ID
+- `ticker` (string): Company ticker
+- `title` (string): Document title
+- `document_type` (string, default "annual_report"): annual_report, quarterly_results, investor_presentation, earnings_transcript, corporate_announcement, financial_disclosure
+- `financial_year` (int, optional)
+- `quarter` (int, optional)
+- `publication_date` (string, optional, ISO 8601)
+- `source` (string, default "upload")
+
+**Response (201):**
+```json
+{
+  "document_id": "...",
+  "chunks_created": 5,
+  "success": true,
+  "warnings": []
+}
+```
+
+**Response (400):** Validation error or processing failure.
+**Response (415):** Unsupported file type.
+
+### GET /api/v1/documents
+List documents with pagination and filtering.
+
+**Query params:**
+- `company_id` (string, optional)
+- `ticker` (string, optional)
+- `document_type` (string, optional)
+- `status` (string, optional): pending, processing, indexed, failed
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+**Response (200):** Paginated list of documents.
+
+### GET /api/v1/documents/{document_id}
+Get a document by ID with its chunks.
+
+**Response (200):** Document details with chunks array.
+**Response (404):** Not found.
+
+## RAG (Retrieval-Augmented Generation)
+
+### POST /api/v1/rag/search
+Search financial documents using hybrid retrieval (vector + keyword +
+metadata filtering) with deterministic reranking and validated citations.
+
+**Query params:**
+- `query` (string): Natural language search query
+- `company_id` (string, optional)
+- `ticker` (string, optional)
+- `document_type` (string, optional)
+- `financial_year` (int, optional)
+- `quarter` (int, optional)
+- `top_k` (int, 1–50, default 10)
+- `include_citations` (bool, default true)
+
+**Response (200):**
+```json
+{
+  "query": "...",
+  "results": [
+    {
+      "content": "...",
+      "score": 0.85,
+      "source": "upload",
+      "document_id": "...",
+      "chunk_id": "...",
+      "page_number": 42,
+      "section": "Risk Factors",
+      "company_id": "REL001",
+      "ticker": "RELIANCE",
+      "metadata": {}
+    }
+  ],
+  "total_found": 5,
+  "citations": [
+    {
+      "document_id": "...",
+      "document_title": "...",
+      "document_type": "...",
+      "company_id": "...",
+      "ticker": "...",
+      "page_number": 42,
+      "section": "...",
+      "content_snippet": "...",
+      "confidence": 0.85,
+      "source": "..."
+    }
+  ]
+}
+```
+
+### GET /api/v1/rag/citations/validate
+Validate that a citation references an actual document chunk.
+
+**Query params:**
+- `document_id` (string): Document ID
+- `page_number` (int, optional)
+- `section` (string, optional)
+
+**Response (200):**
+```json
+{
+  "valid": true,
+  "document_id": "...",
+  "chunk_id": "...",
+  "content": "...",
+  "page_number": 42,
+  "section": "..."
+}
+```
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

@@ -49,4 +49,6 @@ async def clean_db(client):
     await db["financial_statements"].delete_many({})
     await db["financial_metrics"].delete_many({})
     await db["ingestion_jobs"].delete_many({})
+    await db["documents"].delete_many({})
+    await db["document_chunks"].delete_many({})
     yield
