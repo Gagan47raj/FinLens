@@ -296,6 +296,41 @@ Rule-based financial red flag detection — all deterministic, no LLM involvemen
   - No company data is fabricated — missing values are shown as null/missing
   - All screening conditions are validated before execution
 
+## User Platform (Phase 11)
+
+User platform features including authentication, watchlists, and chat persistence:
+
+- **Authentication** (`app/services/user.py`):
+  - User registration with email/password
+  - Login with password verification
+  - User profile management
+  - Password hashing with salted SHA-256
+
+- **Watchlists**:
+  - Create, list, get, update, delete watchlists
+  - Each watchlist belongs to a single user (user_id)
+  - User isolation: users cannot access another user's watchlists
+
+- **Chat Persistence**:
+  - Chat sessions with title and archived status
+  - Chat messages with role (user/assistant), content, and citations
+  - Sessions and messages belong to a specific user
+  - User isolation: users cannot access another user's conversations
+
+- **API Endpoints**:
+  - `POST/GET /api/v1/auth/register` — user registration
+  - `POST /api/v1/auth/login` — user authentication
+  - `GET /api/v1/auth/me` — current user profile
+  - `GET/PUT/DELETE /api/v1/users/{user_id}` — user management (authenticated)
+  - `POST/GET/PUT/DELETE /api/v1/watchlists` — watchlist CRUD
+  - `POST/GET/PUT/DELETE /api/v1/chat/sessions` — chat session CRUD
+  - `POST/GET /api/v1/chat/sessions/{session_id}/messages` — chat message CRUD
+
+- **User Isolation**:
+  - All endpoints validate that the requesting user owns the resource
+  - Users cannot access another user's watchlists, sessions, or messages
+  - Authorization enforced on the backend, not frontend
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.

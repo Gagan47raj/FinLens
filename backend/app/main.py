@@ -29,6 +29,7 @@ from app.api.v1.endpoints.llm import router as llm_router
 from app.api.v1.endpoints.rag import router as rag_router
 from app.api.v1.endpoints.research import router as research_router
 from app.api.v1.endpoints.risk import router as risk_router
+from app.api.v1.endpoints.users import router as users_router
 from app.core.config import settings
 from app.database import close_mongo_connection, connect_to_mongo
 from app.repositories import company as company_repo
@@ -36,6 +37,7 @@ from app.repositories import earnings as earnings_repo
 from app.repositories import financial as financial_repo
 from app.repositories import ingestion as ingestion_repo
 from app.repositories import risk as risk_repo
+from app.repositories import user as user_repo
 
 
 @asynccontextmanager
@@ -47,6 +49,10 @@ async def lifespan(app: FastAPI):
     await ingestion_repo.ensure_ingestion_indexes()
     await earnings_repo.ensure_earnings_indexes()
     await risk_repo.ensure_risk_indexes()
+    await user_repo.ensure_user_indexes()
+    await user_repo.ensure_watchlist_indexes()
+    await user_repo.ensure_chat_session_indexes()
+    await user_repo.ensure_chat_message_indexes()
     yield
     await close_mongo_connection()
 
@@ -84,6 +90,7 @@ def create_app() -> FastAPI:
     app.include_router(earnings_router, prefix=settings.API_V1_STR)
     app.include_router(financial_router, prefix=settings.API_V1_STR)
     app.include_router(risk_router, prefix=settings.API_V1_STR)
+    app.include_router(users_router, prefix=settings.API_V1_STR)
     app.include_router(financial_engine_router, prefix=settings.API_V1_STR)
     app.include_router(documents_router, prefix=settings.API_V1_STR)
     app.include_router(ingestion_router, prefix=settings.API_V1_STR)

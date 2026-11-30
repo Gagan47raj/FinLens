@@ -763,6 +763,180 @@ List available screening rules.
 ### GET /api/v1/screening/operators
 List all available screening operators and rule types.
 
+## User Platform
+
+### Authentication
+
+### POST /api/v1/auth/register
+Register a new user account.
+
+**Body:**
+```json
+{
+  "email": "user@example.com",
+  "username": "user1",
+  "password": "securepass123",
+  "full_name": "User One"
+}
+```
+
+**Response (201):**
+```json
+{
+  "message": "User registered successfully",
+  "user": {
+    "id": "...",
+    "email": "user@example.com",
+    "username": "user1",
+    "role": "user",
+    "is_active": true,
+    "is_verified": false,
+    "created_at": "..."
+  }
+}
+```
+
+### POST /api/v1/auth/login
+Authenticate a user.
+
+**Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "securepass123"
+}
+```
+
+**Response (200):**
+```json
+{
+  "message": "Login successful",
+  "user": {
+    "id": "...",
+    "email": "user@example.com",
+    "username": "user1",
+    "role": "user"
+  }
+}
+```
+
+### GET /api/v1/auth/me
+Get current user profile.
+
+**Query params:**
+- `user_id` (string): Current user ID
+
+### GET /api/v1/users/{user_id}
+Get a user by ID. Users can only access their own profile unless admin.
+
+### PUT /api/v1/users/{user_id}
+Update a user. Users can only update themselves unless admin.
+
+### DELETE /api/v1/users/{user_id}
+Soft-delete a user. Users can only delete themselves unless admin.
+
+### Watchlists
+
+### POST /api/v1/watchlists
+Create a new watchlist.
+
+**Query params:**
+- `user_id` (string): Current user ID
+
+**Body:**
+```json
+{
+  "name": "Tech Stocks",
+  "description": "Tech companies to watch",
+  "company_ids": ["REL001", "TCS001"]
+}
+```
+
+### GET /api/v1/watchlists
+List watchlists for a user.
+
+**Query params:**
+- `user_id` (string): Current user ID
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+### GET /api/v1/watchlists/{watchlist_id}
+Get a watchlist by ID. User isolation enforced.
+
+**Query params:**
+- `user_id` (string): Current user ID
+
+### PUT /api/v1/watchlists/{watchlist_id}
+Update a watchlist. User isolation enforced.
+
+### DELETE /api/v1/watchlists/{watchlist_id}
+Delete a watchlist. User isolation enforced.
+
+### Chat Sessions
+
+### POST /api/v1/chat/sessions
+Create a new chat session for a user.
+
+**Query params:**
+- `user_id` (string): Current user ID
+
+**Body:**
+```json
+{
+  "title": "My Research Chat"
+}
+```
+
+### GET /api/v1/chat/sessions
+List chat sessions for a user.
+
+**Query params:**
+- `user_id` (string): Current user ID
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+- `is_archived` (bool, optional)
+
+### GET /api/v1/chat/sessions/{session_id}
+Get a chat session by ID. User isolation enforced.
+
+**Query params:**
+- `user_id` (string): Current user ID
+
+### PUT /api/v1/chat/sessions/{session_id}
+Update a chat session. User isolation enforced.
+
+### DELETE /api/v1/chat/sessions/{session_id}
+Delete a chat session and all messages. User isolation enforced.
+
+### Chat Messages
+
+### POST /api/v1/chat/sessions/{session_id}/messages
+Create a new chat message in a session. User isolation enforced.
+
+**Query params:**
+- `session_id` (string): Session ID
+- `user_id` (string): Current user ID
+
+**Body:**
+```json
+{
+  "session_id": "...",
+  "user_id": "...",
+  "role": "user",
+  "content": "What is Reliance's ROE?",
+  "citations": []
+}
+```
+
+### GET /api/v1/chat/sessions/{session_id}/messages
+List chat messages for a session. User isolation enforced.
+
+**Query params:**
+- `session_id` (string): Session ID
+- `user_id` (string): Current user ID
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–500, default 100)
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

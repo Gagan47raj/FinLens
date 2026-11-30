@@ -51,4 +51,8 @@ async def clean_db(client):
     await db["ingestion_jobs"].delete_many({})
     await db["documents"].delete_many({})
     await db["document_chunks"].delete_many({})
+    await db["users"].delete_many({})
+    await db["watchlists"].delete_many({})
+    await db["chat_sessions"].delete_many({})
+    await db["chat_messages"].delete_many({})
     yield
