@@ -1,0 +1,106 @@
+# FinLens AI — Architecture
+
+## Overview
+
+FinLens AI is a **modular monolith** designed as a financial research platform
+first and a conversational AI second. The architecture keeps deterministic
+financial business logic separate from AI/LLM concerns, ensuring the AI never
+becomes the source of arithmetic or financial figures.
+
+## Core Design Principles
+
+- **Modular monolith** — no microservices, Redis, Celery, or Kubernetes unless
+  a demonstrated requirement exists (Master Prompt §7).
+- **Separation of concerns** — API endpoints (routing) → services (business
+  logic) → repositories (database access) → models/schemas (data contracts).
+- **Deterministic financial engine** — calculations are implemented and tested
+  independently; the LLM is never used for arithmetic.
+- **Provider abstraction** — LLM, embedding, and reranking providers are
+  abstracted behind interfaces so local (Ollama) and cloud providers can be
+  swapped via configuration without touching financial business logic.
+- **Company master + security mapping** — a ticker is never assumed to uniquely
+  identify a security across all data sources.
+- **Source-grounded AI** — every financial figure and citation is traceable to
+  a source and reporting period.
+
+## Layered Architecture
+
+```
+Request
+  │
+  ▼
+┌─────────────┐
+│   API       │  FastAPI routers (app/api/v1/) — versioned, input validation
+│   (routes)  │
+└─────────────┘
+  │
+  ▼
+┌─────────────┐
+│  Services   │  app/services/ — business logic, orchestrates repositories
+└─────────────┘
+  │
+  ▼
+┌─────────────┐
+│ Repositories│  app/repositories/ — Motor async MongoDB operations only
+└─────────────┘
+  │
+  ▼
+┌─────────────┐
+│  MongoDB    │  Primary database (collections per domain)
+└─────────────┘
+```
+
+- **API layer**: Thin. Handles HTTP, validation, authentication (later),
+  serialization. No business logic.
+- **Service layer**: Contains business rules, coordinates multiple repositories,
+  applies domain policies. Testable without FastAPI.
+- **Repository layer**: Only database access (CRUD, indexes, queries). No
+  business logic.
+
+## Module Map (Planned)
+
+| Module | Purpose | Phase |
+|--------|---------|-------|
+| A — Company Research | Company profiles, financial overview, announcements | 1–2 |
+| B — Financial Engine | Deterministic ratios & growth calculations | 4 |
+| C — Data Ingestion | Modular source adapters, pipeline, validation | 3 |
+| D — Document Intelligence | PDF extraction, chunking, ChromaDB, hybrid RAG | 5 |
+| E — AI Research Assistant | Grounded research workflow, tool calling | 6–7 |
+| F — Earnings Call Intelligence | Transcript parsing, guidance extraction | 9 |
+| G — Management Promise Tracker | Guidance vs actual outcome tracking | 9 |
+| H — Financial Risk Scanner | Deterministic red-flag rules | 10 |
+| I — Stock Comparison | Period-aligned comparison tables & charts | 8 |
+| J — Natural Language Screener | Safe DSL screening | 10 |
+| K — Watchlists | User watchlists, saved reports | 11 |
+
+## LLM Architecture (Phase 6+)
+
+Provider abstraction behind interfaces for chat, structured output,
+embeddings, reranking, and tool calling. Configuration via environment
+variables (`LLM_PROVIDER`, `LLM_MODEL`, `OLLAMA_BASE_URL`). No API keys in the
+frontend; no silent switching to cloud providers.
+
+## Vector Database (ChromaDB)
+
+Used for document embeddings and semantic retrieval (Phase 5). The abstraction
+is modular so another vector database can be integrated without rewriting core
+logic.
+
+## Security
+
+- Environment-variable configuration; secrets never hardcoded or logged.
+- CORS configured via `BACKEND_CORS_ORIGINS`.
+- Input validation via Pydantic schemas.
+- User data isolation enforced on the backend (Phase 11).
+- Prompt injection protection for retrieved documents (Phase 5).
+
+See [SECURITY.md](./SECURITY.md).
+
+## Data Accuracy
+
+Every financial figure preserves: company, metric, value, unit, period,
+reporting period type, statement type, consolidated/standalone, source,
+publication date, retrieval date, and revision info. Missing data is displayed
+as "Data unavailable" — never fabricated.
+
+See [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md).

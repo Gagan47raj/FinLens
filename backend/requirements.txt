@@ -1,0 +1,22 @@
+# FinLens AI Backend Dependencies
+# Python 3.13 compatible
+
+# Web framework
+fastapi==0.139.2
+uvicorn[standard]==0.35.0
+
+# Data validation
+pydantic==2.10.3
+pydantic-settings==2.7.1
+
+# MongoDB async driver (motor 3.6.x requires pymongo>=4.9,<4.10)
+pymongo>=4.9,<4.10
+motor>=3.6,<3.7
+
+# Environment loading
+python-dotenv==1.0.1
+
+# Testing
+pytest==8.3.3
+pytest-asyncio==0.26.0
+httpx==0.28.1

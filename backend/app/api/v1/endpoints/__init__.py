@@ -1,0 +1,18 @@
+"""Endpoints package for API v1.
+
+Assembles all version-1 endpoint routers into a single router exposed to the
+main API router. Intentionally does not import from app.api.v1.router to avoid
+circular imports.
+"""
+
+from fastapi import APIRouter
+
+from app.api.v1.endpoints.companies import router as companies_router
+from app.api.v1.endpoints.health import router as health_router
+
+api_router = APIRouter()
+
+api_router.include_router(health_router)
+api_router.include_router(companies_router)
+
+__all__ = ["api_router"]

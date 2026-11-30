@@ -1,0 +1,59 @@
+# FinLens AI - Docker Compose
+#
+# Provides the infrastructure services for local development:
+#   - MongoDB (primary database)
+#
+# The FastAPI backend and React frontend are intended to run locally on your
+# machine (see PROJECT_SETUP_AND_RUN.md), but can be containerized in later
+# phases. Do not add Redis, Celery, or Kubernetes unless a demonstrated
+# architectural requirement exists (see Master Prompt §7).
+#
+# Usage:
+#   docker compose up -d
+#
+# Notes for Windows/Docker Desktop:
+#   - Start Docker Desktop before running this file.
+#   - MongoDB exposes port 27017 on localhost.
+
+services:
+  mongodb:
+    image: mongo:7.0.11
+    container_name: finlens_mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - finlens_mongo_data:/data/db
+    command: ["mongod", "--bind_ip_all", "--wiredTigerCacheSizeGB", "1"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - finlens_network
+
+  # ChromaDB is reserved for Phase 5+ (Document Intelligence / RAG).
+  # Uncomment and configure when Phase 5 is implemented.
+  #
+  # chromadb:
+  #   image: chromadb/chroma:0.5.9
+  #   container_name: finlens_chromadb
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8001:8000"
+  #   volumes:
+  #     - finlens_chroma_data:/chroma/chroma
+  #   networks:
+  #     - finlens_network
+
+networks:
+  finlens_network:
+    driver: bridge
+
+volumes:
+  finlens_mongo_data:
+    driver: local
+  # finlens_chroma_data:
+  #   driver: local
