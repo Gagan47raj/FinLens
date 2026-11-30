@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.endpoints.companies import router as companies_router
 from app.api.v1.endpoints.financial import router as financial_router
+from app.api.v1.endpoints.financial_engine import router as financial_engine_router
 from app.api.v1.endpoints.health import router as health_router
 from app.api.v1.endpoints.ingestion import router as ingestion_router
 from app.core.config import settings
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router, prefix=settings.API_V1_STR)
     app.include_router(companies_router, prefix=settings.API_V1_STR)
     app.include_router(financial_router, prefix=settings.API_V1_STR)
+    app.include_router(financial_engine_router, prefix=settings.API_V1_STR)
     app.include_router(ingestion_router, prefix=settings.API_V1_STR)
 
     return app

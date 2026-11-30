@@ -123,9 +123,10 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 **Phase 1 — Foundation: COMPLETE**
 **Phase 2 — Data Models: COMPLETE**
 **Phase 3 — Data Ingestion: COMPLETE**
+**Phase 4 — Financial Engine: COMPLETE**
 
 - Project structure (backend + frontend)
-- FastAPI backend with health + company + financial + ingestion endpoints
+- FastAPI backend with health + company + financial + financial_engine + ingestion endpoints
 - React frontend with dashboard, company list, company detail, dark/light theme
 - MongoDB connected
 - Company master seeded with 10 Indian companies + security mapping
@@ -135,7 +136,9 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 - Financial API: periods, statements, metrics, seed endpoints
 - Data ingestion: source adapter contract, sample adapter, pipeline (fetch→validate→parse→normalize→deduplicate→store), retry handling, job tracking
 - Ingestion API: sources, run, jobs list, job detail
-- Backend tests (23 passing)
+- Financial Engine: deterministic calculator (growth, profitability, debt, cash flow, bank-specific metrics), service layer, calculate/calculate-and-store endpoints
+- Bank-specific metrics (NIM, GNPA, NNPA, CASA, CAR, PCR, credit growth, deposit growth) NOT applied to industrials
+- Backend tests (38 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
 - Documentation

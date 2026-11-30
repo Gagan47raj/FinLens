@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Building2, RefreshCw, Plus, Search } from 'lucide-react'
+import { Building2, RefreshCw, Plus, Search, ArrowRight } from 'lucide-react'
 import { formatLargeNumber, getSectorColor } from '@/utils/formatters'
 
 export default function CompanyList() {
