@@ -128,14 +128,17 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 **Phase 6 — LLM Integration: COMPLETE**
 **Phase 7 — AI Research Assistant: COMPLETE**
 **Phase 8 — Stock Comparison: COMPLETE**
+**Phase 9 — Earnings Intelligence: COMPLETE**
 
-- Comparison APIs: POST /comparison, POST /comparison/summary, GET /comparison/metrics
-- Period-aligned comparison across multiple companies
-- Financial tables with min/max/average summary statistics
-- Comparison UI: charts and tables using Recharts
+- Earnings call CRUD: POST/GET/PUT /earnings/calls, POST /earnings/calls/{id}/process
+- Management guidance CRUD: POST/GET/PUT /earnings/guidance
+- Guidance outcome tracking: POST/GET /earnings/guidance/outcomes, GET /earnings/guidance/{id}/outcome
+- Earnings call processing: transcript parsing, management statement extraction, earnings summary generation
+- Rule-based guidance extraction (no LLM arithmetic)
 - Bank-specific and industrial metrics both supported
 - Missing data clearly indicated, never fabricated
-- Backend tests (83 passing)
+- Does NOT automatically label management as dishonest — considers context
+- Backend tests (99 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
 - Documentation

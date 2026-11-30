@@ -225,6 +225,41 @@ Period-aligned stock comparison across multiple companies:
 - **Summary statistics**: Min, max, average across companies for each metric
 - No company data is fabricated — missing values are shown as null/missing
 
+## Earnings Intelligence (Phase 9)
+
+Earnings call intelligence provides management guidance tracking and
+earnings analysis:
+
+- **Earnings Call Management** (`app/repositories/earnings.py`):
+  - Earnings call metadata (company, period, transcript, publication date)
+  - Processing status tracking (pending, processing, completed, failed)
+  - Transcript storage and source attribution
+
+- **Management Guidance Extraction** (`app/services/earnings.py`):
+  - Rule-based extraction of management guidance statements from transcripts
+  - Guidance categories: revenue, margin, growth, capex, etc.
+  - Classification: explicit numerical vs qualitative, conditional, aspirational
+  - Source attribution: document, page number, statement date
+
+- **Guidance Outcome Tracking**:
+  - Track actual outcomes vs management guidance
+  - Achievement status: achieved, missed, partially_achieved, pending, withdrawn, unverifiable
+  - Does NOT automatically label management as dishonest — considers context,
+    changed circumstances, and conditional statements
+
+- **Earnings Summaries**:
+  - Rule-based extraction of key figures from transcripts
+  - Key figures, key statements, risk indicators
+  - Clear data quality and interpretation caveats
+
+- **API Endpoints**:
+  - `POST/GET/PUT /api/v1/earnings/calls` — earnings call CRUD
+  - `POST /api/v1/earnings/calls/{id}/process` — process call, extract guidance, generate summary
+  - `POST/GET/PUT /api/v1/earnings/guidance` — management guidance CRUD
+  - `POST/GET /api/v1/earnings/guidance/outcomes` — guidance outcome tracking
+  - `GET /api/v1/earnings/guidance/{id}/outcome` — outcome by guidance
+  - `GET /api/v1/earnings/summary/{company_id}/{fy}/{q}` — earnings summary
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.

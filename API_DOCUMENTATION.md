@@ -550,6 +550,98 @@ Get a summary comparison for a single period across companies.
 ### GET /api/v1/comparison/metrics
 List all available comparison metrics with descriptions.
 
+## Earnings Intelligence
+
+### POST /api/v1/earnings/calls
+Create an earnings call record.
+
+**Body:**
+```json
+{
+  "company_id": "REL001",
+  "ticker": "RELIANCE",
+  "call_type": "quarterly",
+  "fiscal_year": 2024,
+  "quarter": 1,
+  "call_date": "2024-04-25T10:00:00Z",
+  "transcript_url": "https://example.com/transcript.pdf",
+  "transcript_source": "company_ir"
+}
+```
+
+### GET /api/v1/earnings/calls
+List earnings calls with pagination and filtering.
+
+**Query params:**
+- `company_id` (string, optional)
+- `call_type` (string, optional): "quarterly" or "annual"
+- `fiscal_year` (int, optional)
+- `is_processed` (bool, optional)
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+### GET /api/v1/earnings/calls/{call_id}
+Get an earnings call by ID.
+
+### PUT /api/v1/earnings/calls/{call_id}
+Update an earnings call record.
+
+### POST /api/v1/earnings/calls/{call_id}/process
+Process an earnings call: extract management guidance and generate earnings summary.
+
+Uses rule-based extraction — does not use the LLM for arithmetic.
+
+**Body:**
+```json
+{
+  "call_id": "...",
+  "extract_guidance": true,
+  "generate_summary": true
+}
+```
+
+### POST /api/v1/earnings/guidance
+Create a management guidance statement.
+
+### GET /api/v1/earnings/guidance
+List management guidance statements.
+
+**Query params:**
+- `company_id` (string, optional)
+- `guidance_category` (string, optional): revenue, margin, growth, capex, etc.
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+### GET /api/v1/earnings/guidance/{guidance_id}
+Get a management guidance statement by ID.
+
+### PUT /api/v1/earnings/guidance/{guidance_id}
+Update a management guidance statement.
+
+### POST /api/v1/earnings/guidance/outcomes
+Create a guidance outcome record (actual vs expected).
+
+### GET /api/v1/earnings/guidance/outcomes
+List guidance outcomes.
+
+**Query params:**
+- `company_id` (string, optional)
+- `achievement_status` (string, optional): achieved, missed, partially_achieved, pending, withdrawn, unverifiable
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+### GET /api/v1/earnings/guidance/outcomes/{outcome_id}
+Get a guidance outcome by ID.
+
+### GET /api/v1/earnings/guidance-outcome/{guidance_id}
+Get the outcome for a specific guidance statement.
+
+### GET /api/v1/earnings/summary/{company_id}/{fiscal_year}/{quarter}
+Get earnings summary for a company period.
+
+Returns key figures extracted from transcript using rule-based pattern matching.
+Clearly distinguished from verified financial statement data.
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

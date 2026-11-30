@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.endpoints.companies import router as companies_router
 from app.api.v1.endpoints.comparison import router as comparison_router
 from app.api.v1.endpoints.documents import router as documents_router
+from app.api.v1.endpoints.earnings import router as earnings_router
 from app.api.v1.endpoints.financial import router as financial_router
 from app.api.v1.endpoints.financial_engine import router as financial_engine_router
 from app.api.v1.endpoints.health import router as health_router
@@ -30,6 +31,7 @@ from app.api.v1.endpoints.research import router as research_router
 from app.core.config import settings
 from app.database import close_mongo_connection, connect_to_mongo
 from app.repositories import company as company_repo
+from app.repositories import earnings as earnings_repo
 from app.repositories import financial as financial_repo
 from app.repositories import ingestion as ingestion_repo
 
@@ -41,6 +43,7 @@ async def lifespan(app: FastAPI):
     await company_repo.ensure_company_indexes()
     await financial_repo.ensure_financial_indexes()
     await ingestion_repo.ensure_ingestion_indexes()
+    await earnings_repo.ensure_earnings_indexes()
     yield
     await close_mongo_connection()
 
@@ -75,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router, prefix=settings.API_V1_STR)
     app.include_router(companies_router, prefix=settings.API_V1_STR)
     app.include_router(comparison_router, prefix=settings.API_V1_STR)
+    app.include_router(earnings_router, prefix=settings.API_V1_STR)
     app.include_router(financial_router, prefix=settings.API_V1_STR)
     app.include_router(financial_engine_router, prefix=settings.API_V1_STR)
     app.include_router(documents_router, prefix=settings.API_V1_STR)
