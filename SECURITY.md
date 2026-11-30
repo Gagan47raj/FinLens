@@ -44,6 +44,13 @@
 
 - `RATE_LIMIT_ENABLED` flag available; enable when appropriate (Phase 11+).
 
+## Security Middleware (Phase 12)
+
+- **Security Headers**: X-Frame-Options (DENY), X-Content-Type-Options (nosniff), X-XSS-Protection, Content-Security-Policy, Referrer-Policy, Permissions-Policy, Strict-Transport-Security (HTTPS only)
+- **Request Size Limiting**: 10 MB maximum request body size
+- **Request ID Tracking**: Unique `X-Request-ID` header for distributed tracing and debugging
+- **Input Validation**: All API inputs validated via Pydantic schemas
+
 ## Compliance
 
 - Distinguishes company analysis, financial education, factual reporting,

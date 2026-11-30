@@ -32,6 +32,11 @@ from app.api.v1.endpoints.risk import router as risk_router
 from app.api.v1.endpoints.users import router as users_router
 from app.core.config import settings
 from app.database import close_mongo_connection, connect_to_mongo
+from app.middleware.security import (
+    RequestIDMiddleware,
+    RequestSizeLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.repositories import company as company_repo
 from app.repositories import earnings as earnings_repo
 from app.repositories import financial as financial_repo
@@ -82,6 +87,11 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Security middleware - request ID, size limits, security headers
+    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(RequestSizeLimitMiddleware)
+    app.add_middleware(RequestIDMiddleware)
 
     # Include versioned API routes directly
     app.include_router(health_router, prefix=settings.API_V1_STR)

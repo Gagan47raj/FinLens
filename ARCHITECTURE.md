@@ -349,3 +349,43 @@ publication date, retrieval date, and revision info. Missing data is displayed
 as "Data unavailable" — never fabricated.
 
 See [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md).
+
+## Production Readiness (Phase 12)
+
+### Security Hardening
+
+- **Security Headers**: X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Content-Security-Policy, Referrer-Policy, Permissions-Policy, HSTS
+- **Request Size Limiting**: 10 MB maximum request body size
+- **Request ID Tracking**: Unique request ID for distributed tracing and debugging
+- **Input Validation**: All API inputs validated via Pydantic schemas
+- **CORS Configuration**: Configurable allowed origins via `BACKEND_CORS_ORIGINS`
+
+### Production Deployment
+
+- **Database**: MongoDB 7.x with replica sets for high availability
+- **Vector DB**: ChromaDB (optional, for RAG features)
+- **Backend**: FastAPI with multiple workers behind load balancer
+- **Frontend**: Static React build served via CDN or web server
+- **SSL/TLS**: Required for all production traffic
+- **Secrets Management**: Environment variables or secrets manager (AWS Secrets Manager, Azure Key Vault, etc.)
+
+### Backup Strategy
+
+- **MongoDB**: Daily full backups via `mongodump`, weekly/monthly retention
+- **Application Code**: Version-controlled in Git
+- **Configuration**: Environment variables stored in secrets manager
+- **Restore Testing**: Regular restore drills recommended
+
+### Monitoring & Observability
+
+- **Health Endpoints**: `/api/v1/health`, `/api/v1/llm/health`
+- **Usage Tracking**: LLM usage logs in MongoDB (`model_usage_logs`)
+- **Error Logging**: Application errors logged with context (no secrets)
+- **Performance Metrics**: Request latency, throughput, error rates
+
+### Cloud Readiness
+
+- **Containerization**: Docker support for all components
+- **Orchestration**: Kubernetes manifests available for multi-node deployment
+- **Cloud Providers**: AWS, GCP, Azure compatible
+- **Managed Services**: MongoDB Atlas, cloud LLM providers supported
