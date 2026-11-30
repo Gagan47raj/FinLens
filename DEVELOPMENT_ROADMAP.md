@@ -45,7 +45,7 @@ The project is implemented in 12 phases. Phases must not be skipped.
 - Research workflow, tool calling, document retrieval, financial engine integration
 - Citation validation, conversation history
 
-## Phase 8 — Stock Comparison
+## Phase 8 — Stock Comparison (COMPLETE)
 
 - Comparison APIs, UI, tables, charts, period alignment
 

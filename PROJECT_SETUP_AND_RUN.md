@@ -127,16 +127,15 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 **Phase 5 — Document Intelligence: COMPLETE**
 **Phase 6 — LLM Integration: COMPLETE**
 **Phase 7 — AI Research Assistant: COMPLETE**
+**Phase 8 — Stock Comparison: COMPLETE**
 
-- Research assistant service with financial research workflow
-- Tool calling: search_companies, get_company_financials, calculate_financial_metric, search_documents
-- Document retrieval via hybrid RAG (vector + keyword + metadata filtering)
-- Financial engine integration for deterministic calculations
-- Citation generation and validation against actual document chunks
-- Structured responses distinguishing facts, calculations, interpretations
-- Conversation history persistence (chat_sessions, chat_messages)
-- Research API: POST /research, GET /research/conversations/{id}, GET /research/tools, GET /research/config
-- Backend tests (77 passing)
+- Comparison APIs: POST /comparison, POST /comparison/summary, GET /comparison/metrics
+- Period-aligned comparison across multiple companies
+- Financial tables with min/max/average summary statistics
+- Comparison UI: charts and tables using Recharts
+- Bank-specific and industrial metrics both supported
+- Missing data clearly indicated, never fabricated
+- Backend tests (83 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
 - Documentation

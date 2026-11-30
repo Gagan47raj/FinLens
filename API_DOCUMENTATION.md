@@ -467,6 +467,89 @@ Get the research assistant configuration (no secrets).
 }
 ```
 
+## Stock Comparison
+
+### POST /api/v1/comparison
+Compare multiple companies across metrics and periods. Comparison is period-aligned.
+
+**Body:**
+```json
+{
+  "company_ids": ["REL001", "TCS001"],
+  "metric_names": ["revenue_growth_yoy", "net_profit_margin", "roe"],
+  "period_type": "annual",
+  "limit_periods": 5
+}
+```
+
+**Response (200):**
+```json
+{
+  "comparisons": {
+    "net_profit_margin": {
+      "REL001": {
+        "FY2024": {
+          "value": 15.0,
+          "unit": "PERCENT",
+          "validation_status": "verified",
+          "formula": "(net_profit / revenue) * 100"
+        }
+      },
+      "TCS001": {
+        "FY2024": {
+          "value": 18.5,
+          "unit": "PERCENT",
+          "validation_status": "verified",
+          "formula": "(net_profit / revenue) * 100"
+        }
+      }
+    }
+  },
+  "periods": ["FY2024"],
+  "companies": {
+    "REL001": {"name": "Reliance Industries Limited", "ticker": "RELIANCE", ...},
+    "TCS001": {"name": "TCS", "ticker": "TCS", ...}
+  },
+  "metrics": {
+    "net_profit_margin": {"name": "net_profit_margin", "description": "Net Profit Margin (%)"}
+  },
+  "alignment_notes": []
+}
+```
+
+### POST /api/v1/comparison/summary
+Get a summary comparison for a single period across companies.
+
+**Body:**
+```json
+{
+  "company_ids": ["REL001", "TCS001"],
+  "metric_names": ["roe"],
+  "period": "FY2024"
+}
+```
+
+**Response (200):**
+```json
+{
+  "period": "FY2024",
+  "companies": {...},
+  "values": {...},
+  "summary": {
+    "roe": {
+      "min": 15.0,
+      "max": 25.0,
+      "average": 20.0,
+      "count": 2,
+      "unit": "PERCENT"
+    }
+  }
+}
+```
+
+### GET /api/v1/comparison/metrics
+List all available comparison metrics with descriptions.
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

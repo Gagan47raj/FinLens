@@ -212,6 +212,19 @@ the financial research workflow:
 - No personalized buy/sell recommendations
 - Facts, calculations, and interpretations are clearly distinguished
 
+## Stock Comparison (Phase 8)
+
+Period-aligned stock comparison across multiple companies:
+
+- **Comparison APIs** (`app/services/comparison.py`, `app/api/v1/endpoints/comparison.py`):
+  - `POST /api/v1/comparison` — Compare multiple companies across metrics and periods
+  - `POST /api/v1/comparison/summary` — Single-period summary with min/max/average
+  - `GET /api/v1/comparison/metrics` — List available comparison metrics
+- **Period alignment**: Companies are compared on the same reporting periods. Missing periods are clearly indicated rather than silently skipped.
+- **Metric coverage**: All deterministic financial engine metrics (growth, profitability, debt, cash flow, bank-specific)
+- **Summary statistics**: Min, max, average across companies for each metric
+- No company data is fabricated — missing values are shown as null/missing
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.
