@@ -354,6 +354,119 @@ Get LLM usage statistics for auditability.
 
 **Response (200):** Usage statistics by provider, model, and operation.
 
+## AI Research Assistant
+
+### POST /api/v1/research
+Run the AI research assistant for a financial research query.
+
+The assistant identifies the company, retrieves verified financial data,
+retrieves relevant documents via hybrid RAG, generates a grounded response
+with citations, validates all citations, and distinguishes facts from
+calculations from interpretations.
+
+**Body:**
+```json
+{
+  "query": "Why has Reliance's profitability declined?",
+  "session_id": "optional_session_id",
+  "company_id": "optional_company_id",
+  "ticker": "RELIANCE"
+}
+```
+
+**Response (200):**
+```json
+{
+  "session_id": "...",
+  "company": {
+    "id": "...",
+    "company_id": "REL001",
+    "name": "Reliance Industries Limited",
+    "ticker": "RELIANCE",
+    "sector": "Energy",
+    "industry": "Oil & Gas"
+  },
+  "response": "Grounded research answer with citations [1]...",
+  "citations": [
+    {
+      "document_id": "...",
+      "document_title": "...",
+      "document_type": "...",
+      "company_id": "...",
+      "ticker": "...",
+      "page_number": 42,
+      "section": "...",
+      "content_snippet": "...",
+      "confidence": 0.85,
+      "source": "..."
+    }
+  ],
+  "facts": ["Reliance's revenue was 100000 INR_CR [1]"],
+  "calculations": ["Net profit margin is 15%"],
+  "interpretations": ["The company faces margin pressure"],
+  "financial_data": {...},
+  "documents_retrieved": 3
+}
+```
+
+### GET /api/v1/research/conversations/{session_id}
+Get conversation history for a research session.
+
+**Query params:**
+- `limit` (int, 1–200, default 50)
+
+**Response (200):**
+```json
+{
+  "session_id": "...",
+  "messages": [
+    {
+      "id": "...",
+      "role": "user",
+      "content": "...",
+      "company_id": "...",
+      "citations": [],
+      "created_at": "..."
+    }
+  ]
+}
+```
+
+### GET /api/v1/research/tools
+Get the list of tools available to the research assistant.
+
+**Response (200):**
+```json
+{
+  "tools": [
+    {
+      "name": "search_companies",
+      "description": "...",
+      "parameters": {...}
+    }
+  ],
+  "count": 4
+}
+```
+
+### GET /api/v1/research/config
+Get the research assistant configuration (no secrets).
+
+**Response (200):**
+```json
+{
+  "llm_provider": "ollama",
+  "llm_model": "llama3.2",
+  "is_cloud": false,
+  "is_ollama": true,
+  "temperature": 0.7,
+  "max_retries": 3,
+  "timeout": 60,
+  "usage_tracking": true,
+  "cloud_api_key_configured": false
+}
+```
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

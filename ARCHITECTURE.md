@@ -175,6 +175,43 @@ configuration without modifying core financial business logic (Master Prompt §9
 - `GET /api/v1/llm/health` — provider health + config (no secrets)
 - `GET /api/v1/llm/usage` — usage statistics
 
+## AI Research Assistant (Phase 7)
+
+The AI Research Assistant (`app/ai/agents/research_assistant.py`) orchestrates
+the financial research workflow:
+
+1. **Company identification** — Extracts company from query or parameters
+   (ticker or company_id)
+2. **Financial data retrieval** — Fetches verified statement line items from
+   the financial engine
+3. **Document retrieval** — Uses hybrid RAG (vector + keyword + metadata
+   filtering) to find relevant document chunks
+4. **Deterministic calculations** — All arithmetic via FinancialCalculator,
+   never the LLM
+5. **Tool calling** — LLM can call search_companies, get_company_financials,
+   calculate_financial_metric, search_documents
+6. **Grounded response generation** — LLM generates response using only
+   retrieved data and documents
+7. **Citation validation** — All citations validated against actual document
+   chunks in the database
+8. **Classification** — Response classified into facts, calculations, and
+   interpretations
+9. **Conversation persistence** — Chat sessions and messages stored in MongoDB
+   for chat continuity
+
+**API endpoints:**
+- `POST /api/v1/research` — Run research workflow
+- `GET /api/v1/research/conversations/{session_id}` — Conversation history
+- `GET /api/v1/research/tools` — Available tools
+- `GET /api/v1/research/config` — Configuration (no secrets)
+
+**Key guarantees:**
+- The LLM never performs arithmetic — all calculations are deterministic
+- All citations reference actual document chunks with page/section info
+- Missing data is displayed as "Data unavailable" — never fabricated
+- No personalized buy/sell recommendations
+- Facts, calculations, and interpretations are clearly distinguished
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.

@@ -126,16 +126,17 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 **Phase 4 — Financial Engine: COMPLETE**
 **Phase 5 — Document Intelligence: COMPLETE**
 **Phase 6 — LLM Integration: COMPLETE**
+**Phase 7 — AI Research Assistant: COMPLETE**
 
-- LLM provider abstraction (Ollama + cloud adapters) with config via env vars
-- Provider interface: chat, structured outputs, embeddings, reranking, tool calling
-- OllamaProvider: local LLM inference with timeout, retry, error handling
-- CloudLLMProvider: cloud adapter (only when LLM_PROVIDER=cloud explicitly set)
-- LLMService: usage tracking to MongoDB (model_usage_logs), health checks, usage stats
-- LLM API: POST /chat, POST /chat/structured, POST /embed, POST /rerank, GET /health, GET /usage
-- API keys never logged or exposed to frontend
-- Deterministic reranking fallback when no dedicated rerank model available
-- Backend tests (64 passing)
+- Research assistant service with financial research workflow
+- Tool calling: search_companies, get_company_financials, calculate_financial_metric, search_documents
+- Document retrieval via hybrid RAG (vector + keyword + metadata filtering)
+- Financial engine integration for deterministic calculations
+- Citation generation and validation against actual document chunks
+- Structured responses distinguishing facts, calculations, interpretations
+- Conversation history persistence (chat_sessions, chat_messages)
+- Research API: POST /research, GET /research/conversations/{id}, GET /research/tools, GET /research/config
+- Backend tests (77 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
 - Documentation

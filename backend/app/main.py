@@ -25,6 +25,7 @@ from app.api.v1.endpoints.health import router as health_router
 from app.api.v1.endpoints.ingestion import router as ingestion_router
 from app.api.v1.endpoints.llm import router as llm_router
 from app.api.v1.endpoints.rag import router as rag_router
+from app.api.v1.endpoints.research import router as research_router
 from app.core.config import settings
 from app.database import close_mongo_connection, connect_to_mongo
 from app.repositories import company as company_repo
@@ -78,6 +79,7 @@ def create_app() -> FastAPI:
     app.include_router(ingestion_router, prefix=settings.API_V1_STR)
     app.include_router(llm_router, prefix=settings.API_V1_STR)
     app.include_router(rag_router, prefix=settings.API_V1_STR)
+    app.include_router(research_router, prefix=settings.API_V1_STR)
 
     return app
 
