@@ -14,7 +14,7 @@ The project is implemented in 12 phases. Phases must not be skipped.
 - Backend tests (8 passing) + Frontend tests (15 passing)
 - Documentation
 
-## Phase 2 — Data Models
+## Phase 2 — Data Models (COMPLETE)
 
 - Financial schemas, periods, metrics, statements
 - Repositories, validation, indexes, unit tests

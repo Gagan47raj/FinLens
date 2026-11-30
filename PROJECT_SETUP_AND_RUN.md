@@ -121,13 +121,18 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 ## Phase Status
 
 **Phase 1 — Foundation: COMPLETE**
+**Phase 2 — Data Models: COMPLETE**
 
 - Project structure (backend + frontend)
-- FastAPI backend with health + company endpoints
+- FastAPI backend with health + company + financial endpoints
 - React frontend with dashboard, company list, company detail, dark/light theme
 - MongoDB connected
-- Company master seeded with 10 Indian companies
-- Backend tests (8 passing)
+- Company master seeded with 10 Indian companies + security mapping
+- Financial periods, statement line items, computed metrics models
+- Financial repositories with indexes and automatic timestamping
+- Financial service layer with CRUD and sample data seeding
+- Financial API: periods, statements, metrics, seed endpoints
+- Backend tests (16 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
 - Documentation
