@@ -125,25 +125,17 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 **Phase 3 — Data Ingestion: COMPLETE**
 **Phase 4 — Financial Engine: COMPLETE**
 **Phase 5 — Document Intelligence: COMPLETE**
+**Phase 6 — LLM Integration: COMPLETE**
 
-- Project structure (backend + frontend)
-- FastAPI backend with health + company + financial + financial_engine + ingestion + documents + rag endpoints
-- React frontend with dashboard, company list, company detail, dark/light theme
-- MongoDB connected
-- Company master seeded with 10 Indian companies + security mapping
-- Financial periods, statement line items, computed metrics models
-- Financial repositories with indexes and automatic timestamping
-- Financial service layer with CRUD and sample data seeding
-- Financial API: periods, statements, metrics, seed endpoints
-- Data ingestion: source adapter contract, sample adapter, pipeline (fetch→validate→parse→normalize→deduplicate→store), retry handling, job tracking
-- Ingestion API: sources, run, jobs list, job detail
-- Financial Engine: deterministic calculator (growth, profitability, debt, cash flow, bank-specific metrics), service layer, calculate/calculate-and-store endpoints
-- Bank-specific metrics (NIM, GNPA, NNPA, CASA, CAR, PCR, credit growth, deposit growth) NOT applied to industrials
-- Document Intelligence: document upload, PDF/text extraction, OCR fallback, prompt injection detection & sanitization, text cleaning, chunking, MongoDB document/chunk storage
-- RAG: ChromaDB client abstraction, hybrid retrieval (vector + BM25/keyword + metadata filtering), deterministic reranking, citation generation & validation
-- Document API: upload, list, get with chunks
-- RAG API: search, citation validation
-- Backend tests (50 passing)
+- LLM provider abstraction (Ollama + cloud adapters) with config via env vars
+- Provider interface: chat, structured outputs, embeddings, reranking, tool calling
+- OllamaProvider: local LLM inference with timeout, retry, error handling
+- CloudLLMProvider: cloud adapter (only when LLM_PROVIDER=cloud explicitly set)
+- LLMService: usage tracking to MongoDB (model_usage_logs), health checks, usage stats
+- LLM API: POST /chat, POST /chat/structured, POST /embed, POST /rerank, GET /health, GET /usage
+- API keys never logged or exposed to frontend
+- Deterministic reranking fallback when no dedicated rerank model available
+- Backend tests (64 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
 - Documentation

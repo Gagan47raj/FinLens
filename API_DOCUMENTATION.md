@@ -249,6 +249,111 @@ Validate that a citation references an actual document chunk.
 }
 ```
 
+## LLM Integration
+
+### POST /api/v1/llm/chat
+Generate a chat completion via the configured LLM provider (Ollama or cloud).
+
+**Body:**
+```json
+{
+  "messages": [
+    {"role": "user", "content": "What is ROE?"}
+  ],
+  "temperature": 0.7,
+  "max_tokens": 500
+}
+```
+
+**Response (200):**
+```json
+{
+  "content": "...",
+  "model": "llama3.2",
+  "provider": "ollama",
+  "usage": {
+    "prompt_tokens": 10,
+    "completion_tokens": 20,
+    "total_tokens": 30
+  },
+  "finish_reason": "stop",
+  "latency_ms": 500,
+  "request_id": "..."
+}
+```
+
+### POST /api/v1/llm/chat/structured
+Generate structured output matching a JSON schema.
+
+**Body:**
+```json
+{
+  "messages": [{"role": "user", "content": "Extract ROE as a number"}],
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "roe": {"type": "number"}
+    },
+    "required": ["roe"]
+  }
+}
+```
+
+### POST /api/v1/llm/embed
+Generate embeddings for a list of texts.
+
+**Body:**
+```json
+{
+  "texts": ["Revenue grew 15% YoY", "Net profit declined 5%"]
+}
+```
+
+### POST /api/v1/llm/rerank
+Rerank documents by relevance to a query.
+
+**Body:**
+```json
+{
+  "query": "revenue growth",
+  "documents": ["Doc 1 text", "Doc 2 text"],
+  "top_n": 5
+}
+```
+
+### GET /api/v1/llm/health
+Check LLM provider health and configuration status (no secrets exposed).
+
+**Response (200):**
+```json
+{
+  "provider": "ollama",
+  "model": "llama3.2",
+  "healthy": true,
+  "is_cloud": false,
+  "is_ollama": true,
+  "config": {
+    "provider": "ollama",
+    "model": "llama3.2",
+    "is_cloud": false,
+    "is_ollama": true,
+    "timeout": 60,
+    "max_retries": 3,
+    "temperature": 0.7,
+    "usage_tracking": true,
+    "cloud_api_key_configured": false
+  }
+}
+```
+
+### GET /api/v1/llm/usage
+Get LLM usage statistics for auditability.
+
+**Query params:**
+- `days` (int, 1–365, default 30)
+
+**Response (200):** Usage statistics by provider, model, and operation.
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

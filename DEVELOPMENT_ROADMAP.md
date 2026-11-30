@@ -35,7 +35,7 @@ The project is implemented in 12 phases. Phases must not be skipped.
 - Document upload, PDF extraction, OCR, metadata, chunking
 - Embeddings, ChromaDB, hybrid retrieval, reranking, citations
 
-## Phase 6 — LLM Integration
+## Phase 6 — LLM Integration (COMPLETE)
 
 - LLM abstraction, Ollama + cloud adapters
 - Structured outputs, model configuration, error handling, usage tracking

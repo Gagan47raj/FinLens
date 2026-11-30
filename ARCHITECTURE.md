@@ -142,6 +142,39 @@ Documents are treated as untrusted content. Prompt injection patterns are
 detected and redacted; retrieved documents cannot override system
 instructions or authorize tools.
 
+## LLM Integration (Phase 6)
+
+LLM providers are abstracted behind interfaces (`app/ai/llm/base.py`) so the
+application can switch between local (Ollama) and cloud models through
+configuration without modifying core financial business logic (Master Prompt §9).
+
+**Provider interfaces:**
+- **Chat** — conversation with optional tool calling
+- **Structured outputs** — JSON schema-constrained generation
+- **Embeddings** — text embedding for vector search
+- **Reranking** — document relevance re-scoring
+- **Tool calling** — function calling for agents
+
+**Providers:**
+- **OllamaProvider** — local LLM inference via Ollama (default). Keeps data
+  on-prem, no API keys needed, no data leaves the machine.
+- **CloudLLMProvider** — cloud adapter (OpenAI-compatible). Only active when
+  `LLM_PROVIDER=cloud` is explicitly set. Never silently switches to cloud.
+
+**Service layer** (`app/ai/llm/service.py`):
+- Usage tracking to MongoDB (`model_usage_logs`) for auditability
+- Health checks, usage statistics
+- Timeout handling, retry with exponential backoff, error handling
+- API keys never logged, never exposed to frontend
+
+**API endpoints:**
+- `POST /api/v1/llm/chat` — chat completion
+- `POST /api/v1/llm/chat/structured` — structured JSON output
+- `POST /api/v1/llm/embed` — text embeddings
+- `POST /api/v1/llm/rerank` — document reranking
+- `GET /api/v1/llm/health` — provider health + config (no secrets)
+- `GET /api/v1/llm/usage` — usage statistics
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.
