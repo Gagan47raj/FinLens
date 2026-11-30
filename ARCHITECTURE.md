@@ -257,8 +257,44 @@ earnings analysis:
   - `POST /api/v1/earnings/calls/{id}/process` — process call, extract guidance, generate summary
   - `POST/GET/PUT /api/v1/earnings/guidance` — management guidance CRUD
   - `POST/GET /api/v1/earnings/guidance/outcomes` — guidance outcome tracking
-  - `GET /api/v1/earnings/guidance/{id}/outcome` — outcome by guidance
+  - `GET /api/v1/earnings/guidance-outcome/{guidance_id}` — outcome by guidance
   - `GET /api/v1/earnings/summary/{company_id}/{fy}/{q}` — earnings summary
+
+## Financial Risk Scanner (Phase 10)
+
+Rule-based financial red flag detection — all deterministic, no LLM involvement:
+
+- **Risk Signal Detection** (`app/services/risk.py`):
+  - Receivables growing faster than revenue
+  - Declining operating cash flow
+  - Poor cash conversion (< 0.5)
+  - Debt increasing significantly (> 50% YoY)
+  - Deteriorating interest coverage (< 2.0)
+  - Margin compression (> 5% decline)
+  - Inventory accumulation (inventory growing faster than revenue)
+  - Declining profitability (> 10% decline)
+  - Increasing working capital requirements (> 20% YoY)
+
+- **Risk Signal APIs**:
+  - `POST /api/v1/risk/detect` — Run risk detection for a company
+  - `GET /api/v1/risk/signals` — List risk signals with filtering
+  - `GET /api/v1/risk/signals/{id}` — Get a risk signal by ID
+
+- **Screening DSL**:
+  - Rule types: comparison, trend, cross-metric, sector, compound
+  - Operators: gt, lt, gte, lte, eq, ne, contains, in, not_in, trend_up, trend_down
+  - All rules validated before execution — no arbitrary database queries
+
+- **Screening APIs**:
+  - `POST /api/v1/screening/validate` — Validate a screening specification
+  - `POST /api/v1/screening/run` — Run screening against company data
+  - `GET /api/v1/screening/rules` — List available screening rules
+  - `GET /api/v1/screening/operators` — List available operators and rule types
+
+- **Key guarantees**:
+  - Risk signals are potential indicators, NOT fraud determinations
+  - No company data is fabricated — missing values are shown as null/missing
+  - All screening conditions are validated before execution
 
 ## Security
 

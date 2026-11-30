@@ -642,6 +642,127 @@ Get earnings summary for a company period.
 Returns key figures extracted from transcript using rule-based pattern matching.
 Clearly distinguished from verified financial statement data.
 
+## Risk Scanner
+
+### POST /api/v1/risk/detect
+Run financial risk detection for a company.
+
+**Body:**
+```json
+{
+  "company_id": "REL001",
+  "ticker": "RELIANCE",
+  "financial_data": {
+    "receivables_growth_yoy": 25.0,
+    "revenue_growth_yoy": 10.0,
+    "operating_cash_flow_growth_yoy": 10.0,
+    "cash_conversion": 0.8,
+    "debt_growth_yoy": 10.0,
+    "interest_coverage_ratio": 5.0,
+    "net_profit_margin_change_yoy": 2.0,
+    "inventory_growth_yoy": 5.0,
+    "net_profit_growth_yoy": 8.0,
+    "working_capital_change_yoy": 5.0
+  },
+  "sector": "Energy",
+  "source": "risk_engine"
+}
+```
+
+**Response (200):**
+```json
+{
+  "company_id": "REL001",
+  "ticker": "RELIANCE",
+  "signals_detected": 1,
+  "signals": [
+    {
+      "company_id": "REL001",
+      "ticker": "RELIANCE",
+      "signal_name": "Receivables growing faster than revenue",
+      "severity": "medium",
+      "rule": "receivables_growth > revenue_growth",
+      "rule_type": "cross_metric",
+      "value": 25.0,
+      "threshold": 10.0,
+      "unit": "PERCENT",
+      "confidence": 0.7,
+      "status": "active",
+      "detection_date": "2026-01-15T10:00:00Z",
+      "explanation": "Receivables grew 25.0% YoY while revenue grew 10.0% YoY..."
+    }
+  ]
+}
+```
+
+### GET /api/v1/risk/signals
+List risk signals with pagination and filtering.
+
+**Query params:**
+- `company_id` (string, optional)
+- `ticker` (string, optional)
+- `signal_name` (string, optional)
+- `severity` (string, optional): low, medium, high, critical
+- `status` (string, optional): active, resolved, dismissed, under_review
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+### GET /api/v1/risk/signals/{signal_id}
+Get a risk signal by ID.
+
+## Screening
+
+### POST /api/v1/screening/validate
+Validate a screening specification without executing it.
+
+**Body:**
+```json
+{
+  "name": "High ROCE screen",
+  "description": "Companies with ROCE above 20%",
+  "rules": [
+    {
+      "rule_type": "comparison",
+      "operator": "gt",
+      "metric_name": "roce",
+      "threshold_value": 20.0,
+      "threshold_unit": "PERCENT"
+    }
+  ],
+  "compound_operator": "AND",
+  "limit": 10,
+  "offset": 0
+}
+```
+
+### POST /api/v1/screening/run
+Run a screening specification against company data.
+
+**Body:**
+```json
+{
+  "name": "High ROCE screen",
+  "rules": [
+    {
+      "rule_type": "comparison",
+      "operator": "gt",
+      "metric_name": "roce",
+      "threshold_value": 20.0,
+      "threshold_unit": "PERCENT"
+    }
+  ],
+  "compound_operator": "AND",
+  "limit": 10,
+  "offset": 0
+}
+```
+
+### GET /api/v1/screening/rules
+List available screening rules.
+
+### GET /api/v1/screening/operators
+List all available screening operators and rule types.
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`

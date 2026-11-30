@@ -53,7 +53,7 @@ The project is implemented in 12 phases. Phases must not be skipped.
 
 - Earnings call processing, transcript extraction, guidance tracking
 
-## Phase 10 — Risk Scanner & Screening
+## Phase 10 — Risk Scanner & Screening (COMPLETE)
 
 - Red-flag rules, risk APIs/dashboards, screening DSL, natural language screening
 

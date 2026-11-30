@@ -129,15 +129,21 @@ Never commit `.env`. Secrets are never logged and never exposed to the frontend.
 **Phase 7 — AI Research Assistant: COMPLETE**
 **Phase 8 — Stock Comparison: COMPLETE**
 **Phase 9 — Earnings Intelligence: COMPLETE**
+**Phase 10 — Risk Scanner & Screening: COMPLETE**
 
 - Earnings call CRUD: POST/GET/PUT /earnings/calls, POST /earnings/calls/{id}/process
 - Management guidance CRUD: POST/GET/PUT /earnings/guidance
-- Guidance outcome tracking: POST/GET /earnings/guidance/outcomes, GET /earnings/guidance/{id}/outcome
+- Guidance outcome tracking: POST/GET /earnings/guidance/outcomes, GET /earnings/guidance-outcome/{guidance_id}
 - Earnings call processing: transcript parsing, management statement extraction, earnings summary generation
 - Rule-based guidance extraction (no LLM arithmetic)
 - Bank-specific and industrial metrics both supported
 - Missing data clearly indicated, never fabricated
 - Does NOT automatically label management as dishonest — considers context
+- Financial risk scanner: rule-based red flag detection (receivables vs revenue, OCF decline, cash conversion, debt increase, interest coverage, margin compression, inventory accumulation, profitability decline, working capital increase)
+- Risk signal APIs: POST /risk/detect, GET /risk/signals, GET /risk/signals/{id}
+- Screening DSL: validated DSL with comparison, trend, cross-metric, sector, compound rules
+- Screening APIs: POST /screening/validate, POST /screening/run, GET /screening/rules, GET /screening/operators
+- Risk signals are potential indicators, not fraud determinations
 - Backend tests (99 passing)
 - Frontend tests (15 passing)
 - Docker Compose (MongoDB)
