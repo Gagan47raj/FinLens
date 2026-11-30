@@ -7,6 +7,13 @@ The initial ten-company universe is seeded from public reference data
 These are reference identifiers, not market data. No market prices or financial
 figures are ingested in Phase 1.
 
+## Sample Data (Phase 3)
+
+A `SampleSourceAdapter` is available for pipeline development and testing.
+All records are marked with `source="sample"` and are NOT connected to any
+real market data source. This adapter is used to validate the ingestion
+pipeline before real sources are integrated.
+
 ## Planned Sources (Phase 3+)
 
 Possible sources for financial data ingestion:

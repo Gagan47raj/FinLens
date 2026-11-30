@@ -86,6 +86,28 @@ Used for document embeddings and semantic retrieval (Phase 5). The abstraction
 is modular so another vector database can be integrated without rewriting core
 logic.
 
+## Data Ingestion (Phase 3)
+
+The ingestion pipeline follows the contract defined in `app/ingestion/base.py`:
+
+```
+SourceAdapter.fetch() → validate() → parse() → Pipeline.normalize() →
+deduplicate → Pipeline.store()
+```
+
+Each stage is independently testable and failures are logged to the
+`ingestion_jobs` collection. Source adapters are registered in
+`app/services/ingestion.py` and new adapters can be added without modifying
+the pipeline core.
+
+A `SampleSourceAdapter` is provided for development and testing. All records
+are marked with `source="sample"` and are clearly not real market data. Real
+source adapters (NSE, BSE, etc.) require legal review of terms of service,
+rate limits, and licensing before integration (see DATA_SOURCES.md).
+
+Every ingested record carries source attribution: source name, source record
+identifier, and retrieval timestamp.
+
 ## Security
 
 - Environment-variable configuration; secrets never hardcoded or logged.

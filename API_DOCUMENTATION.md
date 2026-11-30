@@ -78,6 +78,57 @@ Soft-delete a company (sets `is_active = false`).
 **Response (204):** Deleted.
 **Response (404):** Not found.
 
+## Data Ingestion
+
+### GET /api/v1/ingestion/sources
+List all registered data source adapters.
+
+**Response (200):**
+```json
+[{"name": "sample", "source": "sample"}]
+```
+
+### POST /api/v1/ingestion/run
+Create and run an ingestion job synchronously.
+
+**Body:**
+```json
+{
+  "source": "sample",
+  "company_ticker": "RELIANCE"
+}
+```
+
+**Response (201):**
+```json
+{
+  "job_id": "...",
+  "status": "completed",
+  "records_processed": 6,
+  "errors": [],
+  "message": "..."
+}
+```
+
+**Response (400):** Unknown source adapter.
+
+### GET /api/v1/ingestion/jobs
+List ingestion jobs with pagination and filtering.
+
+**Query params:**
+- `source` (string, optional)
+- `status` (string, optional): pending/running/completed/failed/cancelled
+- `skip` (int, ≥0, default 0)
+- `limit` (int, 1–200, default 50)
+
+**Response (200):** Paginated list of ingestion jobs.
+
+### GET /api/v1/ingestion/jobs/{job_id}
+Get a single ingestion job by ID.
+
+**Response (200):** Job details.
+**Response (404):** Not found.
+
 ## Interactive Documentation
 
 Swagger UI: `http://localhost:8000/docs`
