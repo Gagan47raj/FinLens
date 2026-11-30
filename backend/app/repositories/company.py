@@ -14,6 +14,23 @@ from app.models.company import CompanyInDB, CompanyUpdate
 COLLECTION_NAME = "companies"
 
 
+async def ensure_company_indexes() -> None:
+    """Create indexes for the companies collection (idempotent)."""
+    db = get_database()
+    await db[COLLECTION_NAME].create_index(
+        [("company_id", 1)], unique=True, name="company_id_unique"
+    )
+    await db[COLLECTION_NAME].create_index(
+        [("ticker", 1), ("exchange", 1)], unique=True, name="ticker_exchange_unique"
+    )
+    await db[COLLECTION_NAME].create_index(
+        [("sector", 1)], name="sector_index"
+    )
+    await db[COLLECTION_NAME].create_index(
+        [("is_active", 1)], name="is_active_index"
+    )
+
+
 async def _to_company_in_db(raw: Dict[str, Any]) -> CompanyInDB:
     """Convert a raw MongoDB document to a CompanyInDB model."""
     return CompanyInDB(

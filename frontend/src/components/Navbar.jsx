@@ -1,4 +1,6 @@
 import React from 'react'
+import { ThemeToggle } from './ThemeToggle';
+
 import { Link, useLocation } from 'react-router-dom'
 import { useTheme } from '@/context/ThemeContext'
 import {

@@ -4,10 +4,10 @@ Modular monolith backend for the FinLens AI financial research platform.
 
 Architecture:
 - app/main.py: FastAPI app factory, middleware, lifespan events
-- app/core/config.py: pydantic-settings based configuration
+- app/core/config.py: Pydantic-settings based configuration
 - app/database.py: Motor async MongoDB connection
-- app/api/v1/: REST API routes (versioned)
-- app/schemas/: Pydantic request/response contracts
+- app/api/v1/: Versioned REST API (health, companies, financial)
+- app/schemas/: Pydantic API contracts
 - app/models/: Domain data models
 - app/repositories/: Database access layer
 - app/services/: Business logic layer
@@ -17,15 +17,21 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1.router import api_router
+from app.api.v1.endpoints.companies import router as companies_router
+from app.api.v1.endpoints.financial import router as financial_router
+from app.api.v1.endpoints.health import router as health_router
 from app.core.config import settings
 from app.database import close_mongo_connection, connect_to_mongo
+from app.repositories import company as company_repo
+from app.repositories import financial as financial_repo
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application lifespan: connect to MongoDB on startup, close on shutdown."""
+    """Application lifespan: connect to MongoDB and create indexes on startup."""
     await connect_to_mongo()
+    await company_repo.ensure_company_indexes()
+    await financial_repo.ensure_financial_indexes()
     yield
     await close_mongo_connection()
 
@@ -56,8 +62,10 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Include versioned API routes
-    app.include_router(api_router, prefix=settings.API_V1_STR)
+    # Include versioned API routes directly
+    app.include_router(health_router, prefix=settings.API_V1_STR)
+    app.include_router(companies_router, prefix=settings.API_V1_STR)
+    app.include_router(financial_router, prefix=settings.API_V1_STR)
 
     return app
 

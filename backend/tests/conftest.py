@@ -38,11 +38,14 @@ async def client():
 
 
 @pytest.fixture(autouse=True)
-async def clean_companies(client):
-    """Clear the companies collection before each test for isolation.
+async def clean_db(client):
+    """Clear all test collections before each test for isolation.
 
     Depends on `client` so MongoDB is connected before clearing.
     """
     db = get_database()
     await db["companies"].delete_many({})
+    await db["financial_periods"].delete_many({})
+    await db["financial_statements"].delete_many({})
+    await db["financial_metrics"].delete_many({})
     yield
